@@ -14,11 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AdvancementWidget.class)
 public class AdvancementWidgetMixin implements AdvancementWidgetAccessor {
 
-    @Shadow private AdvancementProgress progress;
+    @Shadow
+    private AdvancementProgress progress;
 
-    @Inject(method= "extractHover", at=@At("HEAD"))
+    @Inject(method = "extractHover", at = @At("HEAD"))
     public void rememberTooltip(GuiGraphicsExtractor context, int i, int j, float f, int y, int k, CallbackInfo ci) {
-        AdvancementInfo.mouseOver = (AdvancementWidget)(Object)this;
+        AdvancementInfo.mouseOver = (AdvancementWidget) (Object) this;
     }
 
     @Override

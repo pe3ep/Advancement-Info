@@ -32,13 +32,13 @@ public class AdvancementTabMixin {
     }
 
     // Modify ALL 234 constants in the entire class (not just specific methods)
-    @ModifyConstant(method="*", constant=@Constant(intValue = 234), require = 0)
+    @ModifyConstant(method = "*", constant = @Constant(intValue = 234), require = 0)
     private int modifyAll234(int orig) {
         return screen.width - config.marginX * 2 - 2 * 9 - currentInfoWidth;
     }
 
     // Modify ALL 113 constants in the entire class
-    @ModifyConstant(method="*", constant=@Constant(intValue = 113), require = 0)
+    @ModifyConstant(method = "*", constant = @Constant(intValue = 113), require = 0)
     private int modifyAll113(int orig) {
         return screen.height - config.marginY * 2 - 3 * 9;
     }

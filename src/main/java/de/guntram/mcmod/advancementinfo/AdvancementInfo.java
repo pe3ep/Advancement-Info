@@ -8,8 +8,8 @@ import me.shedaniel.autoconfig.serializer.JanksonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.AdvancementNode;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
@@ -26,8 +26,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-public class AdvancementInfo implements ClientModInitializer
-{
+public class AdvancementInfo implements ClientModInitializer {
     static final String MODID = "advancementinfo";
     static final String VERSION = "@VERSION@";
     public static final Logger LOGGER = LogManager.getLogger();
@@ -42,36 +41,36 @@ public class AdvancementInfo implements ClientModInitializer
         List<AdvancementStep> result = new ArrayList<>();
         addStep(result, widget.advancement_Info$getProgress(), widget.advancement_Info$getProgress().getRemainingCriteria(), false);
         addStep(result, widget.advancement_Info$getProgress(), widget.advancement_Info$getProgress().getCompletedCriteria(), true);
-        return result;        
+        return result;
     }
-    
+
     private static void addStep(List<AdvancementStep> result, AdvancementProgress progress, Iterable<String> criteria, boolean obtained) {
-        final String[] prefixes = new String[] { "item.minecraft", "block.minecraft", "entity.minecraft", "container", "effect.minecraft", "biome.minecraft" };
+        final String[] prefixes = new String[]{"item.minecraft", "block.minecraft", "entity.minecraft", "container", "effect.minecraft", "biome.minecraft"};
         // criteria is actually a List<> .. but play nice
         ArrayList<String> sorted = new ArrayList<>();
-        for (String s:criteria) {
+        for (String s : criteria) {
             sorted.add(s);
         }
         ArrayList<String> details = null;
         Collections.sort(sorted);
-        for (String s: sorted) {
+        for (String s : sorted) {
             String translation = null;
             String key = s;
             if (key.startsWith("minecraft:")) {
-                key=key.substring(10);
+                key = key.substring(10);
             }
             if (key.startsWith("textures/entity/")) {
                 String entityAppearance = key.substring(16);
                 int dotPos;
-                if ((dotPos = entityAppearance.indexOf("."))>0) {
+                if ((dotPos = entityAppearance.indexOf(".")) > 0) {
                     entityAppearance = entityAppearance.substring(0, dotPos);
                 }
-                translation =  entityAppearance;
+                translation = entityAppearance;
             }
             if (translation == null) {
-                for (String prefix: prefixes) {
-                    if (I18n.exists(prefix+"."+key)) {
-                        translation = I18n.get(prefix+"."+key);
+                for (String prefix : prefixes) {
+                    if (I18n.exists(prefix + "." + key)) {
+                        translation = I18n.get(prefix + "." + key);
                         break;
                     }
                 }
@@ -85,16 +84,16 @@ public class AdvancementInfo implements ClientModInitializer
 
     public static void setMatchingFrom(AdvancementsScreen screen, String text) {
         List<AdvancementStep> result = new ArrayList<>();
-        ClientAdvancements advancementHandler = ((AdvancementScreenAccessor)screen).getAdvancementHandler();
+        ClientAdvancements advancementHandler = ((AdvancementScreenAccessor) screen).getAdvancementHandler();
         Collection<AdvancementNode> all = advancementHandler.getTree().nodes();
         int lineCount = 0;
 
         text = text.toLowerCase();
-        for (AdvancementNode placed: all) {
+        for (AdvancementNode placed : all) {
             Advancement adv = placed.advancement();
             Identifier id = placed.holder().id();
 
-            if(id.getPath().startsWith("recipes/")) {
+            if (id.getPath().startsWith("recipes/")) {
                 continue;
             }
             if (adv.display().isEmpty()) {
@@ -103,10 +102,10 @@ public class AdvancementInfo implements ClientModInitializer
             }
             var display = adv.display().get();
             String title = display.getTitle().getString();
-            String desc  = display.getDescription().getString();
+            String desc = display.getDescription().getString();
             LOGGER.debug("- {} {}: {} ", id, title, desc);
             if (title.toLowerCase().contains(text)
-            ||  desc.toLowerCase().contains(text)) {
+                    || desc.toLowerCase().contains(text)) {
                 ArrayList<String> details = new ArrayList<>();
                 details.add(desc);
                 AdvancementWidget widget = screen.getAdvancementWidget(placed);
@@ -114,9 +113,9 @@ public class AdvancementInfo implements ClientModInitializer
                     LOGGER.info("no widget found for advancement {} title {} description {}", id, title, desc);
                     continue;
                 }
-                boolean done = ((AdvancementWidgetAccessor)widget).advancement_Info$getProgress().isDone();
+                boolean done = ((AdvancementWidgetAccessor) widget).advancement_Info$getProgress().isDone();
                 result.add(new AdvancementStep(title, done, details));
-                lineCount+=2;
+                lineCount += 2;
             }
         }
         cachedClickList = result;

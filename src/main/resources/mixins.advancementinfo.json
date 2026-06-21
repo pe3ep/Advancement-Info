@@ -1,14 +1,16 @@
 {
-    "required": true,
-    "package": "de.guntram.mcmod.advancementinfo.mixin",
-    "minVersion": "0.6",
-    "client": [
-       "AdvancementScreenMixin",
-      "AdvancementTabMixin",
-      "AdvancementWidgetMixin",
-        "AdvancementProgressMixin", "AdvancementTabTypeMixin", "AdvancementDisplayMixin"
-    ],
-    "injectors": {
-        "defaultRequire": 1
-    }
+  "required": true,
+  "package": "de.guntram.mcmod.advancementinfo.mixin",
+  "minVersion": "0.6",
+  "client": [
+    "AdvancementDisplayMixin",
+    "AdvancementProgressMixin",
+    "AdvancementScreenMixin",
+    "AdvancementTabMixin",
+    "AdvancementTabTypeMixin",
+    "AdvancementWidgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
