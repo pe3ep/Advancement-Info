@@ -6,7 +6,7 @@ import de.guntram.mcmod.advancementinfo.IteratorReceiver;
 import de.guntram.mcmod.advancementinfo.accessors.AdvancementScreenAccessor;
 import de.guntram.mcmod.advancementinfo.accessors.AdvancementWidgetAccessor;
 import net.minecraft.advancements.AdvancementNode;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
@@ -52,10 +52,10 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
     private static final Identifier WINDOW_TEXTURE = Identifier.withDefaultNamespace("textures/gui/advancements/window.png");
     private static final Component ADVANCEMENTS_TEXT = Component.translatable("gui.advancements");
 
-    @ModifyConstant(method= "render", constant=@Constant(intValue = 252), require=1)
+    @ModifyConstant(method= "extractRenderState", constant=@Constant(intValue = 252), require=1)
     private int getRenderLeft(int orig) { return width - config.marginX*2; }
 
-    @ModifyConstant(method= "render", constant=@Constant(intValue = 140), require=1)
+    @ModifyConstant(method= "extractRenderState", constant=@Constant(intValue = 140), require=1)
     private int getRenderTop(int orig) { return height - config.marginY*2; }
 
     @ModifyConstant(method= "mouseClicked", constant=@Constant(intValue = 252), require=1)
@@ -64,10 +64,10 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
     @ModifyConstant(method= "mouseClicked", constant=@Constant(intValue = 140), require=1)
     private int getMouseTop(int orig) { return height - config.marginY*2; }
 
-    @ModifyConstant(method= "renderInside", constant=@Constant(intValue = 234), require = 1)
+    @ModifyConstant(method= "extractInside", constant=@Constant(intValue = 234), require = 1)
     private int getAdvTreeXSize(int orig) { return width - config.marginX*2 - 2*9 - currentInfoWidth; }
 
-    @ModifyConstant(method= "renderInside", constant=@Constant(intValue = 113), require = 1)
+    @ModifyConstant(method= "extractInside", constant=@Constant(intValue = 113), require = 1)
     private int getAdvTreeYSize(int orig) { return height - config.marginY*2 - 3*9; }
 
     @Inject(method= "init", at=@At("RETURN"))
@@ -76,9 +76,9 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
         this.search = new EditBox(font, width-config.marginX-currentInfoWidth+9, config.marginY+18, currentInfoWidth-18, 17, CommonComponents.EMPTY);
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void renderRightPanel(
-            GuiGraphics context,
+            GuiGraphicsExtractor context,
             int mouseX,
             int mouseY,
             float delta,
@@ -94,8 +94,8 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
                 0xFF606060);
     }
 
-    @Inject(method= "renderWindow", at=@At("HEAD"), cancellable = true)
-    public void renderFrames(GuiGraphics context, int x, int y, int k, int l, CallbackInfo ci) {
+    @Inject(method= "extractWindow", at=@At("HEAD"), cancellable = true)
+    public void renderFrames(GuiGraphicsExtractor context, int x, int y, int k, int l, CallbackInfo ci) {
         currentInfoWidth = config.infoWidth.calculate(width);
         int iw = currentInfoWidth;
 
@@ -150,14 +150,14 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
 
         if (tabs.size() > 1) {
             for (AdvancementTab tab : tabs.values()) {
-                tab.drawTab(context, x, y, 234, 113, tab==selectedTab);
+                tab.extractTab(context, x, y, 234, 113, tab==selectedTab);
             }
             for (AdvancementTab tab : tabs.values()) {
-                tab.drawIcon(context, x, y);
+                tab.extractIcon(context, x, y);
             }
         }
 
-        context.drawString(font,
+        context.text(font,
                 selectedTab != null ? selectedTab.getTitle() : ADVANCEMENTS_TEXT,
                 x + 8, y + 6, CommonColors.DARK_GRAY, false);
 
@@ -187,7 +187,7 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
         }
     }
 
-    @Inject(method= "mouseClicked", at=@At("RETURN"), cancellable = true)
+    @Inject(method= "mouseClicked", at=@At("RETURN"))
     public void rememberClickedWidget(MouseButtonEvent click, boolean bl, CallbackInfoReturnable<Boolean> cir) {
         double x = click.x();
         double y = click.y();
@@ -241,7 +241,7 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
         }
     }
 
-    private void renderCriteria(GuiGraphics context, AdvancementWidget widget) {
+    private void renderCriteria(GuiGraphicsExtractor context, AdvancementWidget widget) {
         if (search == null) return;
         int y = search.getY() + search.getHeight() + 4;
         int skip;
@@ -262,7 +262,7 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
                 int color = entry.getObtained() ? AdvancementInfo.config.colorHave : AdvancementInfo.config.colorHaveNot;
                 color = color | 0xFF000000;
                 String text = font.plainSubstrByWidth(entry.getName(), currentInfoWidth-24);
-                context.drawString(font, text, x, y, color, false);
+                context.text(font, text, x, y, color, false);
                 y+=font.lineHeight;
                 if (y > height - config.marginY - font.lineHeight*2) {
                     return;
@@ -272,7 +272,7 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
             if (entry.getDetails() != null) {
                 for (String detail: entry.getDetails()) {
                     if (skip-- <= 0) {
-                        context.drawString(font,
+                        context.text(font,
                                 font.plainSubstrByWidth(detail, currentInfoWidth-34),
                                 width-config.marginX-currentInfoWidth+22, y,
                                 CommonColors.BLACK, false);
@@ -287,7 +287,7 @@ public abstract class AdvancementScreenMixin extends Screen implements Advanceme
     }
 
     @Unique
-    private void drawTexture(GuiGraphics context, int x, int y, int u, int v, int width, int height) {
+    private void drawTexture(GuiGraphicsExtractor context, int x, int y, int u, int v, int width, int height) {
         context.blit(RenderPipelines.GUI_TEXTURED, WINDOW_TEXTURE,
                 x, y, u, v, width, height, 256, 256);
     }

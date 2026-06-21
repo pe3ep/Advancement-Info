@@ -16,7 +16,7 @@
     "mixins": [ "mixins.advancementinfo.json" ],
     "accessWidener": "advancementinfo.accesswidener",
     "depends": {
-        "fabric": "*",
+        "fabric-api": "*",
         "cloth-config2": ">=5.0.0"
     },
     "recommends": {

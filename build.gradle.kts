@@ -1,5 +1,5 @@
 plugins {
-    id("fabric-loom") version "1.13+"
+    id("net.fabricmc.fabric-loom") version "1.17-SNAPSHOT"
     id("com.modrinth.minotaur") version "2.+"
     id("com.matthewprenger.cursegradle") version "1.4.0"
 }
@@ -17,8 +17,11 @@ repositories {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
     withSourcesJar()
 }
 
@@ -54,16 +57,14 @@ tasks.processResources {
 
 dependencies {
     minecraft("com.mojang:minecraft:${project.property("minecraft_version")}")
-//    mappings("net.fabricmc:yarn:${project.property("yarn_mappings")}:v2")
-    mappings(loom.officialMojangMappings())
 
-    modImplementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
+    implementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
 
-    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:21.11.153")
-    include("me.shedaniel.cloth:cloth-config-fabric:21.11.153")
+    compileOnly("me.shedaniel.cloth:cloth-config-fabric:26.1.154")
+    include("me.shedaniel.cloth:cloth-config-fabric:26.1.154")
 
-    modCompileOnly("com.terraformersmc:modmenu:17.0.0-beta.1")
+    compileOnly("com.terraformersmc:modmenu:18.0.0-beta.1")
 }
 
 tasks.jar {
@@ -77,5 +78,5 @@ tasks.jar {
 modrinth {
     projectId.set("betteradvancementinfo")
     versionName.set(base.archivesName.get())
-    uploadFile.set(tasks.remapJar)
+    uploadFile.set(tasks.jar)
 }

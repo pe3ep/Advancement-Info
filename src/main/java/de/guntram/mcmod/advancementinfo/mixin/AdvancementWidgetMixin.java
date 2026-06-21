@@ -3,7 +3,7 @@ package de.guntram.mcmod.advancementinfo.mixin;
 import de.guntram.mcmod.advancementinfo.AdvancementInfo;
 import de.guntram.mcmod.advancementinfo.accessors.AdvancementWidgetAccessor;
 import net.minecraft.advancements.AdvancementProgress;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -16,8 +16,8 @@ public class AdvancementWidgetMixin implements AdvancementWidgetAccessor {
 
     @Shadow private AdvancementProgress progress;
 
-    @Inject(method= "drawHover", at=@At("HEAD"))
-    public void rememberTooltip(GuiGraphics context, int i, int j, float f, int y, int k, CallbackInfo ci) {
+    @Inject(method= "extractHover", at=@At("HEAD"))
+    public void rememberTooltip(GuiGraphicsExtractor context, int i, int j, float f, int y, int k, CallbackInfo ci) {
         AdvancementInfo.mouseOver = (AdvancementWidget)(Object)this;
     }
 

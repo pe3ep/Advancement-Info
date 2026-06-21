@@ -1,14 +1,12 @@
 package de.guntram.mcmod.advancementinfo.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import de.guntram.mcmod.advancementinfo.AdvancementInfo;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,8 +24,8 @@ public class AdvancementTabMixin {
 
     private int currentInfoWidth;
 
-    @Inject(method = "drawContents", at = @At("HEAD"))
-    private void updateLayout(GuiGraphics guiGraphics, int i, int j, CallbackInfo ci) {
+    @Inject(method = "extractContents", at = @At("HEAD"))
+    private void updateLayout(GuiGraphicsExtractor guiGraphics, int i, int j, CallbackInfo ci) {
         if (screen != null) {
             currentInfoWidth = config.infoWidth.calculate(screen.width);
         }
@@ -46,29 +44,29 @@ public class AdvancementTabMixin {
     }
 
     // Origin positioning
-    @ModifyConstant(method = "drawContents", constant = @Constant(intValue = 117), require = 1)
+    @ModifyConstant(method = "extractContents", constant = @Constant(intValue = 117), require = 1)
     private int getAdvTreeXOrig(int orig) {
         return screen.width / 2 - config.marginX - currentInfoWidth / 2;
     }
 
-    @ModifyConstant(method = "drawContents", constant = @Constant(intValue = 56), require = 1)
+    @ModifyConstant(method = "extractContents", constant = @Constant(intValue = 56), require = 1)
     private int getAdvTreeYOrig(int orig) {
         return screen.height / 2 - config.marginY;
     }
 
     // Texture repeats
-    @ModifyConstant(method = "drawContents", constant = @Constant(intValue = 15), require = 1)
+    @ModifyConstant(method = "extractContents", constant = @Constant(intValue = 15), require = 1)
     private int getXTextureRepeats(int orig) {
         return (screen.width - config.marginX * 2 - currentInfoWidth) / 16 + 1;
     }
 
-    @ModifyConstant(method = "drawContents", constant = @Constant(intValue = 8), require = 1)
+    @ModifyConstant(method = "extractContents", constant = @Constant(intValue = 8), require = 1)
     private int getYTextureRepeats(int orig) {
         return (screen.height - config.marginY * 2) / 16 + 1;
     }
 
-    @Inject(method = "drawTooltips", at = @At("HEAD"))
-    private void forgetMouseOver(GuiGraphics guiGraphics, int i, int j, int k, int l, CallbackInfo ci) {
+    @Inject(method = "extractTooltips", at = @At("HEAD"))
+    private void forgetMouseOver(GuiGraphicsExtractor guiGraphics, int i, int j, int k, int l, CallbackInfo ci) {
         AdvancementInfo.mouseOver = null;
     }
 }
