@@ -5,12 +5,12 @@
  */
 package de.guntram.mcmod.advancementinfo.accessors;
 
-import net.minecraft.advancement.AdvancementProgress;
+import net.minecraft.advancements.AdvancementProgress;
 
 /**
  *
  * @author gbl
  */
 public interface AdvancementWidgetAccessor {
-    public AdvancementProgress getProgress();
+    public AdvancementProgress advancement_Info$getProgress();
 }

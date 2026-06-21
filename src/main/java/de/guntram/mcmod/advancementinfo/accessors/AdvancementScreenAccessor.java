@@ -5,8 +5,8 @@
  */
 package de.guntram.mcmod.advancementinfo.accessors;
 
-import net.minecraft.client.network.ClientAdvancementManager;
+import net.minecraft.client.multiplayer.ClientAdvancements;
 
 public interface AdvancementScreenAccessor {
-        public ClientAdvancementManager getAdvancementHandler();
+        public ClientAdvancements getAdvancementHandler();
 }

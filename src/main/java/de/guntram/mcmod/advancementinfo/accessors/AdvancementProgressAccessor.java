@@ -5,12 +5,12 @@
  */
 package de.guntram.mcmod.advancementinfo.accessors;
 
-import net.minecraft.advancement.AdvancementCriterion;
+import net.minecraft.advancements.Criterion;
 
 /**
  *
  * @author gbl
  */
 public interface AdvancementProgressAccessor {
-    public AdvancementCriterion getCriterion(String name);
+    public Criterion advancement_Info$getCriterion(String name);
 }

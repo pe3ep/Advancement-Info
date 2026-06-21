@@ -1,35 +1,30 @@
 package de.guntram.mcmod.advancementinfo;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import de.guntram.mcmod.advancementinfo.accessors.AdvancementProgressAccessor;
 import de.guntram.mcmod.advancementinfo.accessors.AdvancementScreenAccessor;
 import de.guntram.mcmod.advancementinfo.accessors.AdvancementWidgetAccessor;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.ConfigHolder;
 import me.shedaniel.autoconfig.serializer.JanksonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.advancement.Advancement;
-import net.minecraft.advancement.AdvancementProgress;
-import net.minecraft.advancement.PlacedAdvancement;
-import net.minecraft.advancement.criterion.CriterionConditions;
-import net.minecraft.client.gui.screen.advancement.AdvancementTab;
-import net.minecraft.client.gui.screen.advancement.AdvancementWidget;
-import net.minecraft.client.gui.screen.advancement.AdvancementsScreen;
-import net.minecraft.client.network.ClientAdvancementManager;
-import net.minecraft.client.resource.language.I18n;
-import net.minecraft.util.ActionResult;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.advancements.AdvancementNode;
+import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.multiplayer.ClientAdvancements;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionResult;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.config.Configurator;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 public class AdvancementInfo implements ClientModInitializer
 {
@@ -45,8 +40,8 @@ public class AdvancementInfo implements ClientModInitializer
 
     public static List<AdvancementStep> getSteps(AdvancementWidgetAccessor widget) {
         List<AdvancementStep> result = new ArrayList<>();
-        addStep(result, widget.getProgress(), widget.getProgress().getUnobtainedCriteria(), false);
-        addStep(result, widget.getProgress(), widget.getProgress().getObtainedCriteria(), true);
+        addStep(result, widget.advancement_Info$getProgress(), widget.advancement_Info$getProgress().getRemainingCriteria(), false);
+        addStep(result, widget.advancement_Info$getProgress(), widget.advancement_Info$getProgress().getCompletedCriteria(), true);
         return result;        
     }
     
@@ -75,8 +70,8 @@ public class AdvancementInfo implements ClientModInitializer
             }
             if (translation == null) {
                 for (String prefix: prefixes) {
-                    if (I18n.hasTranslation(prefix+"."+key)) {
-                        translation = I18n.translate(prefix+"."+key);
+                    if (I18n.exists(prefix+"."+key)) {
+                        translation = I18n.get(prefix+"."+key);
                         break;
                     }
                 }
@@ -90,14 +85,14 @@ public class AdvancementInfo implements ClientModInitializer
 
     public static void setMatchingFrom(AdvancementsScreen screen, String text) {
         List<AdvancementStep> result = new ArrayList<>();
-        ClientAdvancementManager advancementHandler = ((AdvancementScreenAccessor)screen).getAdvancementHandler();
-        Collection<PlacedAdvancement> all = advancementHandler.getManager().getAdvancements();
+        ClientAdvancements advancementHandler = ((AdvancementScreenAccessor)screen).getAdvancementHandler();
+        Collection<AdvancementNode> all = advancementHandler.getTree().nodes();
         int lineCount = 0;
 
         text = text.toLowerCase();
-        for (PlacedAdvancement placed: all) {
-            Advancement adv = placed.getAdvancement();
-            net.minecraft.util.Identifier id = placed.getAdvancementEntry().id();
+        for (AdvancementNode placed: all) {
+            Advancement adv = placed.advancement();
+            Identifier id = placed.holder().id();
 
             if(id.getPath().startsWith("recipes/")) {
                 continue;
@@ -107,14 +102,6 @@ public class AdvancementInfo implements ClientModInitializer
                 continue;
             }
             var display = adv.display().get();
-            if (display.getTitle() == null) {
-                LOGGER.debug("! {} Has no title", id);
-                continue;
-            }
-            if (display.getDescription() == null) {
-                LOGGER.debug("! {} Has no description", id);
-                continue;
-            }
             String title = display.getTitle().getString();
             String desc  = display.getDescription().getString();
             LOGGER.debug("- {} {}: {} ", id, title, desc);
@@ -127,7 +114,7 @@ public class AdvancementInfo implements ClientModInitializer
                     LOGGER.info("no widget found for advancement {} title {} description {}", id, title, desc);
                     continue;
                 }
-                boolean done = ((AdvancementWidgetAccessor)widget).getProgress().isDone();
+                boolean done = ((AdvancementWidgetAccessor)widget).advancement_Info$getProgress().isDone();
                 result.add(new AdvancementStep(title, done, details));
                 lineCount+=2;
             }
@@ -145,7 +132,7 @@ public class AdvancementInfo implements ClientModInitializer
             ConfigHolder<ModConfig> configHolder = AutoConfig.register(ModConfig.class, JanksonConfigSerializer::new);
             configHolder.registerSaveListener((holder, modConfig) -> {
                 modConfig.validate();
-                return ActionResult.PASS;
+                return InteractionResult.PASS;
             });
             config = AutoConfig.getConfigHolder(ModConfig.class).getConfig();
         } else {

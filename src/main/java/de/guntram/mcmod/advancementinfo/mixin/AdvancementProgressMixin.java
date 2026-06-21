@@ -6,19 +6,15 @@
 package de.guntram.mcmod.advancementinfo.mixin;
 
 import de.guntram.mcmod.advancementinfo.accessors.AdvancementProgressAccessor;
-import java.util.Map;
-import net.minecraft.advancement.AdvancementCriterion;
-import net.minecraft.advancement.AdvancementProgress;
+import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.advancements.Criterion;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AdvancementProgress.class)
 public class AdvancementProgressMixin implements AdvancementProgressAccessor {
 
     @Override
-    public AdvancementCriterion getCriterion(String name) {
+    public Criterion advancement_Info$getCriterion(String name) {
         return null;
     }
 }

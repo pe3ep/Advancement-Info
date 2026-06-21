@@ -1,8 +1,8 @@
 package de.guntram.mcmod.advancementinfo.mixin;
 
 import de.guntram.mcmod.advancementinfo.AdvancementInfo;
-import net.minecraft.advancement.AdvancementDisplay;
-import net.minecraft.text.Text;
+import net.minecraft.advancements.DisplayInfo;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -11,14 +11,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 
-@Mixin(AdvancementDisplay.class)
+@Mixin(DisplayInfo.class)
 public class AdvancementDisplayMixin {
-    
-    @Shadow @Final private boolean hidden;
-    @Shadow @Final private Text title;
+    @Shadow
+    @Final
+    private boolean hidden;
 
-    @Inject(method="isHidden", at=@At("HEAD"), cancellable = true)
+    @Shadow
+    @Final
+    private Component title;
 
+    @Inject(method = "isHidden", at = @At("HEAD"), cancellable = true)
     public void isHiddenOverride(CallbackInfoReturnable<Boolean> cir) {
         cir.cancel();
         cir.setReturnValue(hidden && !AdvancementInfo.showAll);
